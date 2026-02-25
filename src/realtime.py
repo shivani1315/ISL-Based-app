@@ -1,9 +1,17 @@
 # demo_realtime.py
+
 import cv2
 import mediapipe as mp
 import numpy as np
 import joblib
+import pyttsx3
+import time
 
+engine = pyttsx3.init()
+def speak_async(text):
+    engine.stop()           # clears previous speech queue
+    engine.say(text)
+    engine.runAndWait()
 MODEL_PATH = "rf_isl_model.pkl"
 LE_PATH = "label_encoder.pkl"
 
@@ -31,7 +39,8 @@ if not cap.isOpened():
 with mp_hands.Hands(min_detection_confidence=0.6,
                     min_tracking_confidence=0.5,
                     max_num_hands=1) as hands:
-
+    last_spoken = ""     
+    last_time = 0 
     while True:
         ret, frame = cap.read()
         if not ret:
@@ -57,7 +66,7 @@ with mp_hands.Hands(min_detection_confidence=0.6,
 
             # Convert index → label (e.g., A, B, HELLO)
             predicted_label = le.inverse_transform([pred_idx])[0]
-
+            
         # Show prediction on screen
         cv2.putText(frame, f"Predicted: {predicted_label}",
                     (10, 50),
@@ -65,6 +74,15 @@ with mp_hands.Hands(min_detection_confidence=0.6,
                     1.2,
                     (0, 255, 0),
                     3)
+        # 🔊 TEXT TO SPEECH BLOCK (place here)
+        current_time = time.time()
+        if predicted_label != "Detecting...":
+             if predicted_label != last_spoken or (current_time - last_time > 2):
+                 print("Speaking:", predicted_label)   # debug
+                 engine.say(predicted_label)
+                 engine.runAndWait()
+                 last_spoken = predicted_label
+                 last_time = current_time
 
         cv2.imshow("ISL Realtime Prediction", frame)
 

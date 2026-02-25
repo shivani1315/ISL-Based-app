@@ -10,7 +10,7 @@ import joblib
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-CSV = "landmarks_dataset.csv"
+CSV = "../data/processed/final_dataset.csv"
 MODEL_OUT = "rf_isl_model.pkl"
 LE_OUT = "label_encoder.pkl"
 CM_OUT = "confusion_matrix.png"
